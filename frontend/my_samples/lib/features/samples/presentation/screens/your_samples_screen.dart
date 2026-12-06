@@ -1,12 +1,12 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:sample_flow/core/constants/app_colors.dart';
-import 'package:sample_flow/features/samples/data/api/sample_api.dart';
-import 'package:sample_flow/features/samples/data/models/sample_status.dart';
-import 'package:sample_flow/features/samples/presentation/widgets/sample_detail_bottom_sheet.dart';
-import 'package:sample_flow/features/samples/presentation/widgets/sample_filter_tabs.dart';
-import 'package:sample_flow/features/samples/presentation/widgets/your_samples_card.dart';
+import 'package:my_samples/core/constants/app_colors.dart';
+import 'package:my_samples/features/samples/data/api/sample_api.dart';
+import 'package:my_samples/features/samples/data/models/sample_status.dart';
+import 'package:my_samples/features/samples/presentation/widgets/sample_detail_bottom_sheet.dart';
+import 'package:my_samples/features/samples/presentation/widgets/sample_filter_tabs.dart';
+import 'package:my_samples/features/samples/presentation/widgets/your_samples_card.dart';
 
 class YourSamplesScreen extends StatefulWidget {
   final int initialStatusIndex;
@@ -29,6 +29,19 @@ class _YourSamplesScreenState extends State<YourSamplesScreen> {
   void initState() {
     super.initState();
     _selectedSampleStatusFilter = widget.initialStatusIndex;
+    SampleApi().addListener(_onDataChanged);
+  }
+
+  void _onDataChanged() {
+    if (mounted) {
+      setState(() {});
+    }
+  }
+
+  @override
+  void dispose() {
+    SampleApi().removeListener(_onDataChanged);
+    super.dispose();
   }
 
   @override
@@ -72,45 +85,61 @@ class _YourSamplesScreenState extends State<YourSamplesScreen> {
 
         // Scrollable List of Your Samples Cards
         Expanded(
-          child: samples.isEmpty
-              ? Center(
-                  child: Padding(
-                    padding: const EdgeInsets.all(32),
-                    child: Text(
-                      'No samples in this category',
-                      style: GoogleFonts.dmSans(
-                        fontSize: 14,
-                        color: AppColors.textSecondary,
-                      ),
+          child: RefreshIndicator(
+            color: AppColors.primary,
+            onRefresh: () async {
+              await SampleApi().syncWithBackend();
+              if (mounted) {
+                setState(() {});
+              }
+            },
+            child: samples.isEmpty
+                ? ListView(
+                    physics: const AlwaysScrollableScrollPhysics(
+                      parent: BouncingScrollPhysics(),
                     ),
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.all(48),
+                        child: Center(
+                          child: Text(
+                            'No samples in this category',
+                            style: GoogleFonts.dmSans(
+                              fontSize: 14,
+                              color: AppColors.textSecondary,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  )
+                : ListView.builder(
+                    physics: const AlwaysScrollableScrollPhysics(
+                      parent: BouncingScrollPhysics(),
+                    ),
+                    padding: const EdgeInsets.only(
+                      left: 20,
+                      right: 20,
+                      bottom: 16,
+                    ),
+                    itemCount: samples.length,
+                    itemBuilder: (context, index) {
+                      final item = samples[index];
+                      return YourSamplesCard(
+                        item: item,
+                        onTap: () {
+                          SampleDetailBottomSheet.show(
+                            context,
+                            item: item,
+                            onStatusChanged: () {
+                              setState(() {});
+                            },
+                          );
+                        },
+                      );
+                    },
                   ),
-                )
-              : ListView.builder(
-                  physics: const AlwaysScrollableScrollPhysics(
-                    parent: BouncingScrollPhysics(),
-                  ),
-                  padding: const EdgeInsets.only(
-                    left: 20,
-                    right: 20,
-                    bottom: 16,
-                  ),
-                  itemCount: samples.length,
-                  itemBuilder: (context, index) {
-                    final item = samples[index];
-                    return YourSamplesCard(
-                      item: item,
-                      onTap: () {
-                        SampleDetailBottomSheet.show(
-                          context,
-                          item: item,
-                          onStatusChanged: () {
-                            setState(() {});
-                          },
-                        );
-                      },
-                    );
-                  },
-                ),
+          ),
         ),
       ],
     );
@@ -139,7 +168,7 @@ class _YourSamplesScreenState extends State<YourSamplesScreen> {
                 ),
               ],
             ),
-            child: const Icon(
+            child: Icon(
               LucideIcons.arrowLeft,
               color: AppColors.textPrimary,
               size: 20,

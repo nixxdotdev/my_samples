@@ -1,18 +1,23 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:sample_flow/core/constants/app_colors.dart';
+import 'package:my_samples/core/theme/app_color_palette.dart';
 
 class AppTheme {
-  static ThemeData get lightTheme {
+  static ThemeData buildTheme(AppColorPalette palette) {
+    final brightness = palette.isDark ? Brightness.dark : Brightness.light;
     return ThemeData(
-      scaffoldBackgroundColor: AppColors.background,
+      brightness: brightness,
+      scaffoldBackgroundColor: palette.background,
       useMaterial3: true,
       colorScheme: ColorScheme.fromSeed(
-        seedColor: AppColors.primary,
-        primary: AppColors.primary,
-        surface: AppColors.surface,
+        seedColor: palette.primary,
+        brightness: brightness,
+        primary: palette.primary,
+        surface: palette.surface,
       ),
       fontFamily: GoogleFonts.dmSans().fontFamily,
     );
   }
+
+  static ThemeData get lightTheme => buildTheme(AppColorPalette.deepMarine);
 }

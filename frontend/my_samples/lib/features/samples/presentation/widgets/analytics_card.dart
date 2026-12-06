@@ -1,7 +1,7 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:sample_flow/core/constants/app_colors.dart';
+import 'package:my_samples/core/constants/app_colors.dart';
 
 class AnalyticsCard extends StatelessWidget {
   final String pendingCount;
@@ -23,7 +23,7 @@ class AnalyticsCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
+        gradient: LinearGradient(
           colors: AppColors.analyticsGradient,
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,

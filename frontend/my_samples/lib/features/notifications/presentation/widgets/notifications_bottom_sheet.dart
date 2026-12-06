@@ -1,8 +1,10 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:sample_flow/core/constants/app_colors.dart';
-import 'package:sample_flow/features/notifications/presentation/widgets/notification_card.dart';
-import 'package:sample_flow/features/samples/data/api/sample_api.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:my_samples/core/constants/app_colors.dart';
+import 'package:my_samples/core/notifications/local_notification_service.dart';
+import 'package:my_samples/features/notifications/presentation/widgets/notification_card.dart';
+import 'package:my_samples/features/samples/data/api/sample_api.dart';
 
 class NotificationsBottomSheet extends StatefulWidget {
   final VoidCallback? onUpdated;
@@ -24,6 +26,146 @@ class NotificationsBottomSheet extends StatefulWidget {
 }
 
 class _NotificationsBottomSheetState extends State<NotificationsBottomSheet> {
+  bool? _osNotificationsEnabled;
+  bool? _exactAlarmsEnabled;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadNotificationStatus();
+  }
+
+  Future<void> _loadNotificationStatus() async {
+    final service = LocalNotificationService();
+    final enabled = await service.areNotificationsEnabled();
+    final exact = await service.canScheduleExactNotifications();
+    if (!mounted) return;
+    setState(() {
+      _osNotificationsEnabled = enabled;
+      _exactAlarmsEnabled = exact;
+    });
+  }
+
+  Widget _buildDeviceStatusBanner() {
+    if (_osNotificationsEnabled == null) return const SizedBox.shrink();
+
+    final isEnabled = _osNotificationsEnabled!;
+    final exactOk = _exactAlarmsEnabled ?? true;
+
+    // [DISABLED FOR DEPLOYMENT] Hide banner when alerts are enabled;
+    // only show actionable warning if device OS permissions are blocked.
+    if (isEnabled && exactOk) return const SizedBox.shrink();
+
+    return Container(
+      margin: const EdgeInsets.fromLTRB(20, 12, 20, 2),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(
+        color: isEnabled
+            ? AppColors.surfaceMuted.withValues(alpha: 0.7)
+            : AppColors.critical.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(
+          color: isEnabled
+              ? AppColors.border
+              : AppColors.critical.withValues(alpha: 0.35),
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(
+                isEnabled ? LucideIcons.bellRing : LucideIcons.bellOff,
+                size: 16,
+                color: isEnabled ? AppColors.primary : AppColors.critical,
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  isEnabled
+                      ? 'Alerts enabled (Alarms & reminders restricted)'
+                      : 'Device notifications are disabled',
+                  style: GoogleFonts.dmSans(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                    color: isEnabled ? AppColors.textPrimary : AppColors.critical,
+                  ),
+                ),
+              ),
+              if (!isEnabled)
+                TextButton(
+                  style: TextButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                    minimumSize: const Size(0, 28),
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  ),
+                  onPressed: () async {
+                    final granted =
+                        await LocalNotificationService().requestPermissions();
+                    if (granted) {
+                      await SampleApi().checkDeadlines();
+                      widget.onUpdated?.call();
+                    }
+                    await _loadNotificationStatus();
+                  },
+                  child: Text(
+                    'Enable',
+                    style: GoogleFonts.dmSans(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.critical,
+                    ),
+                  ),
+                ),
+              // [DISABLED FOR DEPLOYMENT] Manual test alert button
+              // else
+              //   TextButton(
+              //     style: TextButton.styleFrom(
+              //       padding: const EdgeInsets.symmetric(horizontal: 8),
+              //       minimumSize: const Size(0, 28),
+              //       tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              //     ),
+              //     onPressed: () async {
+              //       final ok =
+              //           await LocalNotificationService().sendTestNotification();
+              //       if (!mounted) return;
+              //       ScaffoldMessenger.of(context).showSnackBar(
+              //         SnackBar(
+              //           content: Text(
+              //             ok
+              //                 ? 'Test alert sent! Check your status bar.'
+              //                 : 'Enable notifications in phone Settings first.',
+              //           ),
+              //           behavior: SnackBarBehavior.floating,
+              //         ),
+              //       );
+              //     },
+              //     child: Text(
+              //       'Test Alert',
+              //       style: GoogleFonts.dmSans(
+              //         fontSize: 12,
+              //         fontWeight: FontWeight.w700,
+              //         color: AppColors.primary,
+              //       ),
+              //     ),
+              //   ),
+            ],
+          ),
+          const SizedBox(height: 4),
+          Text(
+            'On Xiaomi/HyperOS: enable Notifications, Floating notifications, and set Battery saver to "No restrictions" in App Info.',
+            style: GoogleFonts.dmSans(
+              fontSize: 11,
+              color: AppColors.textSecondary,
+              height: 1.3,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final notifications = SampleApi().getNotifications();
@@ -31,10 +173,10 @@ class _NotificationsBottomSheetState extends State<NotificationsBottomSheet> {
 
     return Container(
       height: MediaQuery.of(context).size.height * 0.72,
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-        boxShadow: [
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+        boxShadow: const [
           BoxShadow(
             color: Colors.black26,
             blurRadius: 20,
@@ -116,31 +258,58 @@ class _NotificationsBottomSheetState extends State<NotificationsBottomSheet> {
             ),
           ),
           const SizedBox(height: 10),
-          const Divider(height: 1, color: AppColors.border),
+          Divider(height: 1, color: AppColors.border),
+
+          _buildDeviceStatusBanner(),
 
           // Notifications List
           Expanded(
-            child: ListView.separated(
-              padding: const EdgeInsets.symmetric(
-                horizontal: 20,
-                vertical: 14,
-              ),
-              physics: const BouncingScrollPhysics(),
-              itemCount: notifications.length,
-              separatorBuilder: (context, index) => const SizedBox(height: 10),
-              itemBuilder: (context, index) {
-                final item = notifications[index];
-                return NotificationCard(
-                  item: item,
-                  onTap: () {
-                    setState(() {
-                      SampleApi().markNotificationAsRead(item.id);
-                    });
-                    widget.onUpdated?.call();
-                  },
-                );
-              },
-            ),
+            child: notifications.isEmpty
+                ? Center(
+                    child: Padding(
+                      padding: const EdgeInsets.all(32),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(
+                            LucideIcons.bellOff,
+                            size: 40,
+                            color: AppColors.textMuted.withValues(alpha: 0.5),
+                          ),
+                          const SizedBox(height: 12),
+                          Text(
+                            'No notifications yet',
+                            style: GoogleFonts.dmSans(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w500,
+                              color: AppColors.textSecondary,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  )
+                : ListView.separated(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 20,
+                      vertical: 14,
+                    ),
+                    physics: const BouncingScrollPhysics(),
+                    itemCount: notifications.length,
+                    separatorBuilder: (context, index) => const SizedBox(height: 10),
+                    itemBuilder: (context, index) {
+                      final item = notifications[index];
+                      return NotificationCard(
+                        item: item,
+                        onTap: () {
+                          setState(() {
+                            SampleApi().markNotificationAsRead(item.id);
+                          });
+                          widget.onUpdated?.call();
+                        },
+                      );
+                    },
+                  ),
           ),
         ],
       ),
