@@ -339,5 +339,81 @@ void main() {
       await engine.cancelMilestoneAlarms(sample.id);
       expect(localNotifs.mockScheduledNotifications, isEmpty);
     });
+
+    test(
+      'SampleApi: setting Approved to 3 days triggers immediate 3d notification and persists deadlineDate in memory',
+      () async {
+        final sampleApi = SampleApi();
+        sampleApi.resetForTesting();
+
+        final pendingSample = SampleItem(
+          id: 'smp-3d-move',
+          title: 'Mini Ring Light',
+          category: 'Creator Studio Gear',
+          remainingDays: 0,
+          totalDays: 0,
+          status: SampleStatus.pendingApproval,
+        );
+        await sampleApi.addSample(pendingSample);
+
+        await sampleApi.updateSampleStatus(
+          'smp-3d-move',
+          SampleStatus.approved,
+          remainingDays: 3,
+          totalDays: 3,
+        );
+
+        final updated = sampleApi.getSamples().firstWhere(
+          (s) => s.id == 'smp-3d-move',
+        );
+        expect(updated.status, SampleStatus.approved);
+        expect(updated.deadlineDate, isNotNull);
+        expect(sampleApi.getNotifications().length, 1);
+        expect(sampleApi.getNotifications().first.id, 'notif_smp-3d-move_3d');
+        expect(localNotifs.mockDispatchedNotifications.length, 1);
+        expect(
+          localNotifs.mockDispatchedNotifications.first['title'],
+          'Urgent: 3 days left to post',
+        );
+      },
+    );
+
+    test(
+      'SampleApi: adding new Approved sample with 3 days fires immediate 3d notification',
+      () async {
+        final sampleApi = SampleApi();
+        sampleApi.resetForTesting();
+
+        await sampleApi.addSample(
+          SampleItem(
+            id: 'smp-3d-new',
+            title: 'Bluetooth Tripod',
+            category: 'Creator Studio Gear',
+            remainingDays: 3,
+            totalDays: 3,
+            status: SampleStatus.approved,
+          ),
+        );
+
+        expect(sampleApi.getNotifications().length, 1);
+        expect(sampleApi.getNotifications().first.id, 'notif_smp-3d-new_3d');
+        expect(localNotifs.mockDispatchedNotifications.length, 1);
+        expect(
+          localNotifs.mockDispatchedNotifications.first['title'],
+          'Urgent: 3 days left to post',
+        );
+      },
+    );
+
+    // [DISABLED FOR DEPLOYMENT] sendTestNotification was commented out for release
+    // test('sendTestNotification dispatches a test system tray alert', () async {
+    //   final ok = await localNotifs.sendTestNotification();
+    //   expect(ok, isTrue);
+    //   expect(localNotifs.mockDispatchedNotifications.length, 1);
+    //   expect(
+    //     localNotifs.mockDispatchedNotifications.first['title'],
+    //     'MySample Notifications Active',
+    //   );
+    // });
   });
 }

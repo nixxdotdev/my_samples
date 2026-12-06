@@ -23,7 +23,7 @@ class AnalyticsCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
+        gradient: LinearGradient(
           colors: AppColors.analyticsGradient,
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,

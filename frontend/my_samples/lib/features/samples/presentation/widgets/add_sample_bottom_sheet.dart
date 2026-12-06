@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:my_samples/core/constants/app_colors.dart';
+import 'package:my_samples/core/notifications/local_notification_service.dart';
 import 'package:my_samples/features/samples/data/api/sample_api.dart';
 import 'package:my_samples/features/samples/data/models/sample_item.dart';
 import 'package:my_samples/features/samples/data/models/sample_status.dart';
@@ -53,10 +54,10 @@ class _AddSampleBottomSheetState extends State<AddSampleBottomSheet> {
       constraints: BoxConstraints(
         maxHeight: MediaQuery.of(context).size.height * 0.9,
       ),
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-        boxShadow: [
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+        boxShadow: const [
           BoxShadow(
             color: Colors.black26,
             blurRadius: 20,
@@ -141,7 +142,7 @@ class _AddSampleBottomSheetState extends State<AddSampleBottomSheet> {
                     ),
                     IconButton(
                       onPressed: () => Navigator.pop(context),
-                      icon: const Icon(
+                      icon: Icon(
                         LucideIcons.x,
                         size: 20,
                         color: AppColors.textSecondary,
@@ -152,7 +153,7 @@ class _AddSampleBottomSheetState extends State<AddSampleBottomSheet> {
                 ),
               ),
               const SizedBox(height: 10),
-              const Divider(height: 1, color: AppColors.border),
+              Divider(height: 1, color: AppColors.border),
 
               // Body Content
               Flexible(
@@ -186,7 +187,7 @@ class _AddSampleBottomSheetState extends State<AddSampleBottomSheet> {
                               ),
                               child: Row(
                                 children: [
-                                  const Icon(
+                                  Icon(
                                     LucideIcons.mousePointerClick,
                                     color: AppColors.primary,
                                     size: 18,
@@ -335,7 +336,7 @@ class _AddSampleBottomSheetState extends State<AddSampleBottomSheet> {
                                 ),
                                 child: Row(
                                   children: [
-                                    const Icon(
+                                    Icon(
                                       LucideIcons.pencilLine,
                                       color: AppColors.primary,
                                       size: 18,
@@ -409,7 +410,7 @@ class _AddSampleBottomSheetState extends State<AddSampleBottomSheet> {
                                     fontSize: 13,
                                     color: AppColors.textMuted,
                                   ),
-                                  prefixIcon: const Icon(
+                                  prefixIcon: Icon(
                                     LucideIcons.package,
                                     size: 18,
                                     color: AppColors.textSecondary,
@@ -422,19 +423,19 @@ class _AddSampleBottomSheetState extends State<AddSampleBottomSheet> {
                                   fillColor: AppColors.surfaceMuted,
                                   border: OutlineInputBorder(
                                     borderRadius: BorderRadius.circular(12),
-                                    borderSide: const BorderSide(
+                                    borderSide: BorderSide(
                                       color: AppColors.border,
                                     ),
                                   ),
                                   enabledBorder: OutlineInputBorder(
                                     borderRadius: BorderRadius.circular(12),
-                                    borderSide: const BorderSide(
+                                    borderSide: BorderSide(
                                       color: AppColors.border,
                                     ),
                                   ),
                                   focusedBorder: OutlineInputBorder(
                                     borderRadius: BorderRadius.circular(12),
-                                    borderSide: const BorderSide(
+                                    borderSide: BorderSide(
                                       color: AppColors.primary,
                                       width: 1.5,
                                     ),
@@ -480,7 +481,7 @@ class _AddSampleBottomSheetState extends State<AddSampleBottomSheet> {
                               const SizedBox(height: 6),
                               DropdownButtonFormField<String>(
                                 initialValue: _selectedCategory,
-                                icon: const Icon(
+                                icon: Icon(
                                   LucideIcons.chevronDown,
                                   size: 18,
                                   color: AppColors.textSecondary,
@@ -505,19 +506,19 @@ class _AddSampleBottomSheetState extends State<AddSampleBottomSheet> {
                                   fillColor: AppColors.surfaceMuted,
                                   border: OutlineInputBorder(
                                     borderRadius: BorderRadius.circular(12),
-                                    borderSide: const BorderSide(
+                                    borderSide: BorderSide(
                                       color: AppColors.border,
                                     ),
                                   ),
                                   enabledBorder: OutlineInputBorder(
                                     borderRadius: BorderRadius.circular(12),
-                                    borderSide: const BorderSide(
+                                    borderSide: BorderSide(
                                       color: AppColors.border,
                                     ),
                                   ),
                                   focusedBorder: OutlineInputBorder(
                                     borderRadius: BorderRadius.circular(12),
-                                    borderSide: const BorderSide(
+                                    borderSide: BorderSide(
                                       color: AppColors.primary,
                                       width: 1.5,
                                     ),
@@ -769,7 +770,7 @@ class _AddSampleBottomSheetState extends State<AddSampleBottomSheet> {
                                 height: 48,
                                 decoration: BoxDecoration(
                                   borderRadius: BorderRadius.circular(14),
-                                  gradient: const LinearGradient(
+                                  gradient: LinearGradient(
                                     colors: [
                                       AppColors.primaryLight,
                                       AppColors.primary,
@@ -791,9 +792,10 @@ class _AddSampleBottomSheetState extends State<AddSampleBottomSheet> {
                                   color: Colors.transparent,
                                   child: InkWell(
                                     borderRadius: BorderRadius.circular(14),
-                                    onTap: () {
+                                    onTap: () async {
                                       if (_formKey.currentState?.validate() ??
                                           false) {
+                                        final chosenStatus = _selectedStatus!;
                                         final newSample = SampleItem(
                                           id:
                                               (DateTime.now()
@@ -803,32 +805,44 @@ class _AddSampleBottomSheetState extends State<AddSampleBottomSheet> {
                                           title: _nameController.text.trim(),
                                           category: _selectedCategory,
                                           remainingDays:
-                                              _selectedStatus ==
+                                              chosenStatus ==
                                                   SampleStatus.approved
                                               ? _selectedDays
                                               : 0,
                                           totalDays:
-                                              _selectedStatus ==
+                                              chosenStatus ==
                                                   SampleStatus.approved
                                               ? _selectedDays
                                               : 0,
                                           icon: SampleUtils.getCategoryIcon(
                                             _selectedCategory,
                                           ),
-                                          status: _selectedStatus!,
+                                          status: chosenStatus,
                                         );
 
+                                        if (chosenStatus ==
+                                            SampleStatus.approved) {
+                                          final notifService =
+                                              LocalNotificationService();
+                                          if (!await notifService
+                                              .areNotificationsEnabled()) {
+                                            await notifService
+                                                .requestPermissions();
+                                          }
+                                        }
+
+                                        if (!context.mounted) return;
+                                        final messenger =
+                                            ScaffoldMessenger.of(context);
                                         Navigator.pop(context);
-                                        SampleApi().addSample(newSample);
+                                        await SampleApi().addSample(newSample);
                                         widget.onSampleAdded(newSample);
 
-                                        ScaffoldMessenger.of(
-                                          context,
-                                        ).showSnackBar(
+                                        messenger.showSnackBar(
                                           SnackBar(
                                             backgroundColor:
                                                 SampleUtils.getSampleStatusColor(
-                                                  _selectedStatus!,
+                                                  chosenStatus,
                                                 ),
                                             behavior: SnackBarBehavior.floating,
                                             shape: RoundedRectangleBorder(
@@ -845,7 +859,7 @@ class _AddSampleBottomSheetState extends State<AddSampleBottomSheet> {
                                                 const SizedBox(width: 10),
                                                 Expanded(
                                                   child: Text(
-                                                    'Added "${newSample.title}" to ${_selectedStatus!.label}!',
+                                                    'Added "${newSample.title}" to ${chosenStatus.label}!',
                                                     style: GoogleFonts.dmSans(
                                                       color: Colors.white,
                                                       fontWeight:
@@ -958,7 +972,7 @@ class _AddSampleBottomSheetState extends State<AddSampleBottomSheet> {
                     ],
                   ),
                 ),
-                const Icon(
+                Icon(
                   LucideIcons.chevronRight,
                   color: AppColors.textMuted,
                   size: 18,

@@ -2,6 +2,7 @@
 import 'package:google_fonts/google_fonts.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:my_samples/core/constants/app_colors.dart';
+import 'package:my_samples/core/notifications/local_notification_service.dart';
 import 'package:my_samples/features/samples/data/api/sample_api.dart';
 import 'package:my_samples/features/samples/data/models/sample_item.dart';
 import 'package:my_samples/features/samples/data/models/sample_status.dart';
@@ -43,10 +44,10 @@ class SampleDetailBottomSheet extends StatelessWidget {
 
     return Container(
       height: MediaQuery.of(context).size.height * (isPosted ? 0.35 : 0.44),
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-        boxShadow: [
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+        boxShadow: const [
           BoxShadow(
             color: Colors.black26,
             blurRadius: 20,
@@ -192,7 +193,7 @@ class SampleDetailBottomSheet extends StatelessWidget {
                 ),
                 IconButton(
                   onPressed: () => Navigator.pop(context),
-                  icon: const Icon(
+                  icon: Icon(
                     LucideIcons.x,
                     size: 20,
                     color: AppColors.textSecondary,
@@ -203,7 +204,7 @@ class SampleDetailBottomSheet extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 10),
-          const Divider(height: 1, color: AppColors.border),
+          Divider(height: 1, color: AppColors.border),
 
           // Scrollable Details List
           Expanded(
@@ -286,7 +287,7 @@ class SampleDetailBottomSheet extends StatelessWidget {
           if (!isPosted)
             Container(
               padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                 color: AppColors.surface,
                 border: Border(
                   top: BorderSide(color: AppColors.border, width: 1),
@@ -307,7 +308,7 @@ class SampleDetailBottomSheet extends StatelessWidget {
                                     Color(0xFF67C090),
                                     Color(0xFF4FA878),
                                   ]
-                                : const [
+                                : [
                                     AppColors.primaryLight,
                                     AppColors.primary,
                                   ],
@@ -334,9 +335,17 @@ class SampleDetailBottomSheet extends StatelessWidget {
                                 final int? selectedDays =
                                     await SetDaysDialog.show(context, item);
                                 if (selectedDays != null && selectedDays > 0) {
+                                  final notifService =
+                                      LocalNotificationService();
+                                  if (!await notifService
+                                      .areNotificationsEnabled()) {
+                                    await notifService.requestPermissions();
+                                  }
                                   if (!context.mounted) return;
+                                  final messenger =
+                                      ScaffoldMessenger.of(context);
                                   Navigator.pop(context);
-                                  SampleApi().updateSampleStatus(
+                                  await SampleApi().updateSampleStatus(
                                     item.id,
                                     SampleStatus.approved,
                                     remainingDays: selectedDays,
@@ -346,7 +355,7 @@ class SampleDetailBottomSheet extends StatelessWidget {
                                     ),
                                   );
                                   onStatusChanged();
-                                  ScaffoldMessenger.of(context).showSnackBar(
+                                  messenger.showSnackBar(
                                     SnackBar(
                                       backgroundColor: AppColors.approved,
                                       behavior: SnackBarBehavior.floating,
@@ -376,13 +385,15 @@ class SampleDetailBottomSheet extends StatelessWidget {
                                   );
                                 }
                               } else if (isApproved) {
+                                final messenger =
+                                    ScaffoldMessenger.of(context);
                                 Navigator.pop(context);
-                                SampleApi().updateSampleStatus(
+                                await SampleApi().updateSampleStatus(
                                   item.id,
                                   SampleStatus.pendingCriteria,
                                 );
                                 onStatusChanged();
-                                ScaffoldMessenger.of(context).showSnackBar(
+                                messenger.showSnackBar(
                                   SnackBar(
                                     backgroundColor: AppColors.posting,
                                     behavior: SnackBarBehavior.floating,

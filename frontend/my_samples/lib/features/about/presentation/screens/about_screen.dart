@@ -3,7 +3,11 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:my_samples/core/constants/app_colors.dart';
 import 'package:my_samples/core/network/api_client.dart';
+import 'package:my_samples/core/widgets/brand_logo.dart';
 import 'package:my_samples/features/about/presentation/widgets/about_feature_row.dart';
+import 'package:my_samples/features/about/presentation/widgets/theme_preference_card.dart';
+import 'package:my_samples/features/feedback/data/services/feedback_service.dart';
+import 'package:my_samples/features/feedback/presentation/widgets/feedback_bottom_sheet.dart';
 import 'package:my_samples/features/samples/data/api/sample_api.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -32,11 +36,7 @@ class AboutScreen extends StatelessWidget {
               ),
               title: Row(
                 children: [
-                  const Icon(
-                    LucideIcons.server,
-                    color: AppColors.primary,
-                    size: 22,
-                  ),
+                  Icon(LucideIcons.server, color: AppColors.primary, size: 22),
                   const SizedBox(width: 10),
                   Text(
                     'Backend API URL',
@@ -212,17 +212,9 @@ class AboutScreen extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           const SizedBox(height: 12),
-          // Floating App Logo
-          SizedBox(
-            width: 130,
-            height: 130,
-            child: Image.asset(
-              'assets/logo/sf_logo_v1.png',
-              fit: BoxFit.contain,
-              filterQuality: FilterQuality.high,
-            ),
-          ),
-          const SizedBox(height: 16),
+          // Dynamic Themed App Logo
+          const BrandLogo(size: 104, borderRadius: 28),
+          const SizedBox(height: 18),
           // App Name
           Text(
             'MySample',
@@ -262,14 +254,14 @@ class AboutScreen extends StatelessWidget {
                 Container(
                   width: 7,
                   height: 7,
-                  decoration: const BoxDecoration(
+                  decoration: BoxDecoration(
                     color: AppColors.primaryLight,
                     shape: BoxShape.circle,
                   ),
                 ),
                 const SizedBox(width: 7),
                 Text(
-                  'v0.1.0 • Beta Preview',
+                  'v0.1.0',
                   style: GoogleFonts.dmSans(
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
@@ -308,8 +300,8 @@ class AboutScreen extends StatelessWidget {
                         color: AppColors.primaryLight.withValues(alpha: 0.15),
                         borderRadius: BorderRadius.circular(10),
                       ),
-                      child: const Icon(
-                        LucideIcons.sparkles,
+                      child: Icon(
+                        LucideIcons.circleQuestionMark,
                         color: AppColors.primary,
                         size: 18,
                       ),
@@ -337,6 +329,10 @@ class AboutScreen extends StatelessWidget {
               ],
             ),
           ),
+          const SizedBox(height: 16),
+
+          // App Color Theme Preference Card
+          const ThemePreferenceCard(),
           const SizedBox(height: 16),
 
           // Interactive UI Walkthrough Card
@@ -369,7 +365,7 @@ class AboutScreen extends StatelessWidget {
                         color: AppColors.primary.withValues(alpha: 0.1),
                         borderRadius: BorderRadius.circular(10),
                       ),
-                      child: const Icon(
+                      child: Icon(
                         LucideIcons.compass,
                         color: AppColors.primary,
                         size: 20,
@@ -413,13 +409,8 @@ class AboutScreen extends StatelessWidget {
                       ),
                     ),
                     onPressed: onStartGuide,
-                    icon: const Icon(
-                      LucideIcons.sparkles,
-                      size: 16,
-                      color: Colors.white,
-                    ),
                     label: Text(
-                      'Start Real-Time Walkthrough',
+                      'Click to Start Guide',
                       style: GoogleFonts.dmSans(
                         fontSize: 13.5,
                         fontWeight: FontWeight.w700,
@@ -430,6 +421,122 @@ class AboutScreen extends StatelessWidget {
                 ),
               ],
             ),
+          ),
+          const SizedBox(height: 16),
+
+          // Feedback & Suggestions Card
+          ListenableBuilder(
+            listenable: FeedbackService(),
+            builder: (context, _) {
+              final pendingCount = FeedbackService().pendingCount;
+              return Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(18),
+                decoration: BoxDecoration(
+                  color: AppColors.surface,
+                  borderRadius: BorderRadius.circular(18),
+                  border: Border.all(color: AppColors.border, width: 1.2),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.03),
+                      blurRadius: 10,
+                      offset: const Offset(0, 3),
+                    ),
+                  ],
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.all(8),
+                          decoration: BoxDecoration(
+                            color: AppColors.primary.withValues(alpha: 0.1),
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: Icon(
+                            LucideIcons.messageSquarePlus,
+                            color: AppColors.primary,
+                            size: 20,
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Feedback & Suggestions',
+                                style: GoogleFonts.outfit(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w700,
+                                  color: AppColors.textPrimary,
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                'Share ideas or report bugs (works offline too)',
+                                style: GoogleFonts.dmSans(
+                                  fontSize: 12,
+                                  color: AppColors.textSecondary,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        if (pendingCount > 0)
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 3,
+                            ),
+                            decoration: BoxDecoration(
+                              color: AppColors.pending.withValues(alpha: 0.15),
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            child: Text(
+                              '$pendingCount queued',
+                              style: GoogleFonts.dmSans(
+                                fontSize: 10.5,
+                                fontWeight: FontWeight.w700,
+                                color: AppColors.pending,
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                    const SizedBox(height: 14),
+                    SizedBox(
+                      width: double.infinity,
+                      height: 44,
+                      child: OutlinedButton.icon(
+                        style: OutlinedButton.styleFrom(
+                          side: BorderSide(color: AppColors.primary, width: 1.3),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                        ),
+                        onPressed: () => FeedbackBottomSheet.show(context),
+                        icon: Icon(
+                          LucideIcons.send,
+                          size: 16,
+                          color: AppColors.primary,
+                        ),
+                        label: Text(
+                          'Send Feedback / Suggestion',
+                          style: GoogleFonts.dmSans(
+                            fontSize: 13.5,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.primary,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            },
           ),
           const SizedBox(height: 16),
 
@@ -461,28 +568,28 @@ class AboutScreen extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 14),
-                const AboutFeatureRow(
+                AboutFeatureRow(
                   icon: LucideIcons.clock,
                   iconColor: AppColors.critical,
                   title: 'Deadline Urgency Radar',
                   description: 'Color-coded urgency alerts (Critical <= 2 days, Warning 3-5 days, Safe 6+ days).',
                 ),
                 const SizedBox(height: 12),
-                const AboutFeatureRow(
+                AboutFeatureRow(
                   icon: LucideIcons.checkCircle,
                   iconColor: AppColors.approved,
                   title: '3-Stage Sample Lifecycle',
                   description: 'Track items seamlessly across Pending Approval, Approved Samples, and Posted content.',
                 ),
                 const SizedBox(height: 12),
-                const AboutFeatureRow(
+                AboutFeatureRow(
                   icon: LucideIcons.bell,
                   iconColor: AppColors.primary,
                   title: 'Smart Notification Hub',
                   description: 'Instant status updates for merchant approvals, package tracking, and posting criteria.',
                 ),
                 const SizedBox(height: 12),
-                const AboutFeatureRow(
+                AboutFeatureRow(
                   icon: LucideIcons.fileText,
                   iconColor: AppColors.posting,
                   title: 'Creator Compliance',
@@ -521,7 +628,7 @@ class AboutScreen extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: 5),
-                  const Icon(
+                  Icon(
                     LucideIcons.externalLink,
                     size: 13,
                     color: AppColors.primary,

@@ -224,20 +224,21 @@ class SampleApi extends ChangeNotifier {
   }) async {
     final index = _samples.indexWhere((item) => item.id == id);
     if (index != -1) {
-      _samples[index].status = status;
-      if (remainingDays != null) {
-        _samples[index].remainingDays = remainingDays;
-      }
-      if (totalDays != null) {
-        _samples[index].totalDays = totalDays;
-      }
-
       DateTime? effectiveDeadline = deadlineDate;
       if (status == SampleStatus.approved &&
           effectiveDeadline == null &&
           remainingDays != null) {
         effectiveDeadline = DateTime.now().add(Duration(days: remainingDays));
       }
+
+      final updatedSample = _samples[index].copyWith(
+        status: status,
+        remainingDays: remainingDays,
+        totalDays: totalDays,
+        deadlineDate: effectiveDeadline,
+        clearDeadlineDate: status != SampleStatus.approved,
+      );
+      _samples[index] = updatedSample;
 
       await _db.updateSampleStatus(
         id,
@@ -250,12 +251,6 @@ class SampleApi extends ChangeNotifier {
       // Evaluate and manage scheduled alarms
       if (status == SampleStatus.approved) {
         await _evaluateDeadlines();
-        final updatedSample = _samples[index].copyWith(
-          status: status,
-          remainingDays: remainingDays,
-          totalDays: totalDays,
-          deadlineDate: effectiveDeadline,
-        );
         await _deadlineEngine.scheduleMilestoneAlarms(updatedSample);
       } else {
         // If moved to posted or pending, cancel any scheduled alarms

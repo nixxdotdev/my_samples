@@ -17,6 +17,9 @@ class LocalStorageService {
   static const String _keyLastSync = 'last_sync_timestamp';
   static const String _keyOfflineMode = 'offline_mode_enabled';
   static const String _keySeenTour = 'has_seen_interactive_tour';
+  static const String _keyThemeId = 'selected_theme_id';
+  static const String _keyLeftFirstSession = 'has_left_first_session';
+  static const String _keyShownExitFeedback = 'has_shown_exit_feedback_prompt';
 
   // =========================================================================
   // [OFFLINE-FIRST DEPLOYMENT CONFIGURATION]
@@ -138,6 +141,35 @@ class LocalStorageService {
 
   bool hasSeenInteractiveTour() {
     return _prefs?.getBool(_keySeenTour) ?? false;
+  }
+
+  // ---------------- COLOR THEME PREFERENCE ----------------
+  Future<bool> saveThemeId(String themeId) async {
+    final p = await init();
+    return await p.setString(_keyThemeId, themeId);
+  }
+
+  String? getThemeId() {
+    return _prefs?.getString(_keyThemeId);
+  }
+
+  // ---------------- FIRST-EXIT FEEDBACK PROMPT ----------------
+  Future<bool> setLeftFirstSession(bool left) async {
+    final p = await init();
+    return await p.setBool(_keyLeftFirstSession, left);
+  }
+
+  bool hasLeftFirstSession() {
+    return _prefs?.getBool(_keyLeftFirstSession) ?? false;
+  }
+
+  Future<bool> setShownExitFeedbackPrompt(bool shown) async {
+    final p = await init();
+    return await p.setBool(_keyShownExitFeedback, shown);
+  }
+
+  bool hasShownExitFeedbackPrompt() {
+    return _prefs?.getBool(_keyShownExitFeedback) ?? false;
   }
 
   Future<void> clearAll() async {

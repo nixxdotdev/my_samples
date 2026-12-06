@@ -2,6 +2,7 @@
 import 'package:google_fonts/google_fonts.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:my_samples/core/constants/app_colors.dart';
+import 'package:my_samples/core/widgets/brand_logo.dart';
 import 'package:my_samples/features/notifications/presentation/widgets/notifications_bottom_sheet.dart';
 import 'package:my_samples/features/samples/data/api/sample_api.dart';
 import 'package:my_samples/features/samples/data/models/sample_item.dart';
@@ -171,34 +172,7 @@ class _HomeTabScreenState extends State<HomeTabScreen> {
       children: [
         Row(
           children: [
-            Stack(
-              clipBehavior: Clip.none,
-              children: [
-                SizedBox(
-                  width: 54,
-                  height: 54,
-                  child: Image.asset(
-                    'assets/logo/sf_logo_v1.png',
-                    fit: BoxFit.contain,
-                    filterQuality: FilterQuality.high,
-                  ),
-                ),
-                if (hasUnread)
-                  Positioned(
-                    top: 2,
-                    left: 2,
-                    child: Container(
-                      width: 9,
-                      height: 9,
-                      decoration: BoxDecoration(
-                        color: AppColors.critical,
-                        shape: BoxShape.circle,
-                        border: Border.all(color: Colors.white, width: 1.5),
-                      ),
-                    ),
-                  ),
-              ],
-            ),
+            const BrandLogo(size: 46, borderRadius: 14),
             const SizedBox(width: 12),
             Text(
               'MySample',
@@ -244,7 +218,7 @@ class _HomeTabScreenState extends State<HomeTabScreen> {
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Icon(
+                        Icon(
                           LucideIcons.circleQuestionMark,
                           size: 15,
                           color: AppColors.primary,
@@ -289,7 +263,7 @@ class _HomeTabScreenState extends State<HomeTabScreen> {
                         onUpdated: () => setState(() {}),
                       );
                     },
-                    icon: const Icon(
+                    icon: Icon(
                       LucideIcons.bell,
                       color: AppColors.textPrimary,
                       size: 22,
@@ -370,7 +344,7 @@ class _HomeTabScreenState extends State<HomeTabScreen> {
                   fontSize: 12.5,
                   color: AppColors.textMuted,
                 ),
-                prefixIcon: const Icon(
+                prefixIcon: Icon(
                   LucideIcons.search,
                   size: 16,
                   color: AppColors.textSecondary,
@@ -387,8 +361,8 @@ class _HomeTabScreenState extends State<HomeTabScreen> {
                             _searchQuery = '';
                           });
                         },
-                        child: const Padding(
-                          padding: EdgeInsets.only(right: 8),
+                        child: Padding(
+                          padding: const EdgeInsets.only(right: 8),
                           child: Icon(
                             LucideIcons.x,
                             size: 14,

@@ -74,7 +74,7 @@ class _SetDaysDialogState extends State<SetDaysDialog> {
                     color: AppColors.primary.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(14),
                   ),
-                  child: const Icon(
+                  child: Icon(
                     LucideIcons.calendar,
                     color: AppColors.primary,
                     size: 22,
@@ -107,7 +107,7 @@ class _SetDaysDialogState extends State<SetDaysDialog> {
               ],
             ),
             const SizedBox(height: 16),
-            const Divider(height: 1, color: AppColors.border),
+            Divider(height: 1, color: AppColors.border),
             const SizedBox(height: 14),
 
             // Guided Instruction Banner
@@ -123,7 +123,7 @@ class _SetDaysDialogState extends State<SetDaysDialog> {
               ),
               child: Row(
                 children: [
-                  const Icon(LucideIcons.lightbulb, size: 16, color: AppColors.primary),
+                  Icon(LucideIcons.lightbulb, size: 16, color: AppColors.primary),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
@@ -375,7 +375,7 @@ class _SetDaysDialogState extends State<SetDaysDialog> {
                   child: OutlinedButton(
                     onPressed: () => Navigator.pop(context, null),
                     style: OutlinedButton.styleFrom(
-                      side: const BorderSide(color: AppColors.border),
+                      side: BorderSide(color: AppColors.border),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(14),
                       ),

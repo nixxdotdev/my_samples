@@ -148,7 +148,7 @@ class InteractiveTourOverlay extends StatelessWidget {
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              const Icon(
+                              Icon(
                                 LucideIcons.footprints,
                                 size: 14,
                                 color: AppColors.primary,
@@ -190,7 +190,7 @@ class InteractiveTourOverlay extends StatelessWidget {
                                   ),
                                 ),
                                 const SizedBox(width: 4),
-                                const Icon(
+                                Icon(
                                   LucideIcons.x,
                                   size: 14,
                                   color: AppColors.textSecondary,
@@ -210,7 +210,7 @@ class InteractiveTourOverlay extends StatelessWidget {
                           width: 44,
                           height: 44,
                           decoration: BoxDecoration(
-                            gradient: const LinearGradient(
+                            gradient: LinearGradient(
                               colors: [
                                 AppColors.primaryLight,
                                 AppColors.primary,
@@ -276,7 +276,7 @@ class InteractiveTourOverlay extends StatelessWidget {
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Icon(
+                          Icon(
                             LucideIcons.mousePointerClick,
                             size: 18,
                             color: AppColors.primary,
@@ -374,7 +374,7 @@ class InteractiveTourOverlay extends StatelessWidget {
                         if (currentStep > 0)
                           OutlinedButton.icon(
                             style: OutlinedButton.styleFrom(
-                              side: const BorderSide(color: AppColors.border),
+                              side: BorderSide(color: AppColors.border),
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(12),
                               ),
@@ -422,7 +422,7 @@ class InteractiveTourOverlay extends StatelessWidget {
                         Container(
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(12),
-                            gradient: const LinearGradient(
+                            gradient: LinearGradient(
                               colors: [
                                 AppColors.primaryLight,
                                 AppColors.primary,

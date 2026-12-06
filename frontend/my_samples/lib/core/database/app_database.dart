@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:my_samples/features/feedback/data/models/feedback_item.dart';
 import 'package:my_samples/features/samples/data/models/notification_item.dart';
 import 'package:my_samples/features/samples/data/models/sample_item.dart';
 import 'package:my_samples/features/samples/data/models/sample_status.dart';
@@ -17,7 +18,7 @@ class AppDatabase {
   AppDatabase._internal();
 
   static const String _dbName = 'sample_flow.db';
-  static const int _dbVersion = 2;
+  static const int _dbVersion = 3;
 
   Database? _db;
 
@@ -97,11 +98,37 @@ class AppDatabase {
       )
     ''');
     await db.execute('CREATE INDEX idx_notifs_user ON notifications(user_id)');
+
+    // 3. Feedback Outbox Table (for offline queuing & Google Sheet sync)
+    await _createFeedbackTable(db);
+  }
+
+  Future<void> _createFeedbackTable(Database db) async {
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS feedback (
+        id TEXT PRIMARY KEY,
+        category TEXT NOT NULL,
+        rating INTEGER NOT NULL DEFAULT 5,
+        message TEXT NOT NULL,
+        contact TEXT,
+        app_version TEXT NOT NULL,
+        theme_id TEXT NOT NULL,
+        platform TEXT NOT NULL,
+        sync_status TEXT NOT NULL DEFAULT 'pending',
+        created_at TEXT NOT NULL
+      )
+    ''');
+    await db.execute(
+      'CREATE INDEX IF NOT EXISTS idx_feedback_sync ON feedback(sync_status)',
+    );
   }
 
   Future<void> _onUpgrade(Database db, int oldVersion, int newVersion) async {
     if (oldVersion < 2) {
       await db.execute('ALTER TABLE samples ADD COLUMN deadline_date TEXT;');
+    }
+    if (oldVersion < 3) {
+      await _createFeedbackTable(db);
     }
   }
 
@@ -396,6 +423,51 @@ class AppDatabase {
     });
   }
 
+  // ================= FEEDBACK OUTBOX CRUD =================
+
+  Future<void> insertFeedback(FeedbackItem item) async {
+    final db = await database;
+    await db.insert('feedback', {
+      'id': item.id,
+      'category': item.category,
+      'rating': item.rating,
+      'message': item.message,
+      'contact': item.contact,
+      'app_version': item.appVersion,
+      'theme_id': item.themeId,
+      'platform': item.platform,
+      'sync_status': item.syncStatus,
+      'created_at': item.createdAt,
+    }, conflictAlgorithm: ConflictAlgorithm.replace);
+  }
+
+  Future<List<FeedbackItem>> getPendingFeedback() async {
+    final db = await database;
+    final maps = await db.query(
+      'feedback',
+      where: 'sync_status = ?',
+      whereArgs: ['pending'],
+      orderBy: 'created_at ASC',
+    );
+    return maps.map((row) => FeedbackItem.fromRow(row)).toList();
+  }
+
+  Future<List<FeedbackItem>> getAllFeedback() async {
+    final db = await database;
+    final maps = await db.query('feedback', orderBy: 'created_at DESC');
+    return maps.map((row) => FeedbackItem.fromRow(row)).toList();
+  }
+
+  Future<void> markFeedbackSent(String id) async {
+    final db = await database;
+    await db.update(
+      'feedback',
+      {'sync_status': 'sent'},
+      where: 'id = ?',
+      whereArgs: [id],
+    );
+  }
+
   // ================= UTILITIES =================
 
   /// Close database connection
@@ -411,5 +483,6 @@ class AppDatabase {
     final db = await database;
     await db.delete('samples');
     await db.delete('notifications');
+    await db.delete('feedback');
   }
 }

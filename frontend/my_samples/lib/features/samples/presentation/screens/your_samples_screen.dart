@@ -168,7 +168,7 @@ class _YourSamplesScreenState extends State<YourSamplesScreen> {
                 ),
               ],
             ),
-            child: const Icon(
+            child: Icon(
               LucideIcons.arrowLeft,
               color: AppColors.textPrimary,
               size: 20,
